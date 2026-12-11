@@ -2,7 +2,8 @@
 
 A web dashboard for one household's electricity and gas, reading from
 [p1api](https://github.com/wizardofos/p1api). It shows live power to and from
-the grid, gas, and totals per day, month and year, in light and dark mode.
+the grid and gas (Now), and totals with charts per Day, Month and Year, in
+light and dark mode.
 
 Built the way [Arcane](https://github.com/getarcaneapp/arcane) is: a Go backend
 (Echo + Huma) that embeds a static SvelteKit 5 frontend (Tailwind CSS 4,
@@ -34,6 +35,7 @@ mode-watcher), shipped as one small binary in one Docker image.
 | `GET /api/health` | edb status and whether p1api answers |
 | `GET /api/live` | Server-Sent Events: a `snapshot` about once a second with import/export kW, net kW, per-phase values, meter totals and the latest gas reading |
 | `GET /api/power/recent` | Import/export kW over the last `minutes` (default 10), at most `points` (default 600), to seed the live chart |
+| `GET /api/period/{day,month,year}` | One calendar period in `EDB_TZ` with totals and every bucket filled (hours of a day, days of a month, months of a year), plus `prev`/`next` dates. `date` picks any day inside it (default today) |
 | `GET /api/energy/usage` | kWh used, returned and net per `bucket` (`hour`, `day`, `week`, `month`, `year`), with `from`, `to`, `limit`, `order` |
 | `GET /api/gas/usage` | m³ per `bucket`, same parameters |
 | `GET /api/docs` | Interactive API docs |
