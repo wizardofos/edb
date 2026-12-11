@@ -1,0 +1,10 @@
+{
+	"name": "edb",
+	"private": true,
+	"scripts": {
+		"dev": "pnpm --filter edb-frontend dev",
+		"build": "pnpm --filter edb-frontend build",
+		"check": "pnpm --filter edb-frontend check"
+	},
+	"packageManager": "pnpm@10.28.0"
+}

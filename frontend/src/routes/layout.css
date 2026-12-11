@@ -1,0 +1,63 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:is(.dark *));
+
+/* Design tokens. Light first, dark overrides below. Series colours stay
+   recognisable in both modes: grid import is amber, export green, gas blue. */
+:root {
+	--background: oklch(0.985 0.002 247);
+	--foreground: oklch(0.2 0.02 260);
+	--card: oklch(1 0 0);
+	--card-foreground: var(--foreground);
+	--muted: oklch(0.955 0.005 250);
+	--muted-foreground: oklch(0.52 0.02 257);
+	--border: oklch(0.91 0.008 250);
+	--ring: oklch(0.7 0.02 257);
+
+	--import: oklch(0.72 0.17 60);
+	--export: oklch(0.66 0.16 150);
+	--gas: oklch(0.62 0.16 250);
+}
+
+.dark {
+	--background: oklch(0.16 0.01 260);
+	--foreground: oklch(0.96 0.005 250);
+	--card: oklch(0.205 0.012 260);
+	--card-foreground: var(--foreground);
+	--muted: oklch(0.25 0.012 260);
+	--muted-foreground: oklch(0.7 0.015 257);
+	--border: oklch(0.29 0.012 260);
+	--ring: oklch(0.5 0.02 257);
+
+	--import: oklch(0.8 0.16 70);
+	--export: oklch(0.78 0.17 150);
+	--gas: oklch(0.72 0.14 245);
+}
+
+@theme inline {
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-border: var(--border);
+	--color-ring: var(--ring);
+	--color-import: var(--import);
+	--color-export: var(--export);
+	--color-gas: var(--gas);
+}
+
+@layer base {
+	* {
+		@apply border-border;
+	}
+	html {
+		font-family:
+			ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+		font-feature-settings: 'tnum';
+	}
+	body {
+		@apply bg-background text-foreground antialiased;
+	}
+}
