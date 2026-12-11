@@ -5,6 +5,7 @@ go 1.26.10
 require (
 	github.com/danielgtaylor/huma/v2 v2.41.0
 	github.com/labstack/echo/v5 v5.4.7
+	golang.org/x/sync v0.25.0
 )
 
 require (

@@ -28,6 +28,8 @@ type Deps struct {
 	Hub       *live.Hub
 	TZ        string
 	Keepalive time.Duration
+	// Now is the clock; nil means time.Now.
+	Now func() time.Time
 }
 
 // Register adds every endpoint to api.
@@ -101,6 +103,8 @@ func Register(api huma.API, d Deps) {
 		}
 		return &RecentOutput{Body: Downsample(rs, in.Points)}, nil
 	})
+
+	registerPeriod(api, d)
 
 	sse.Register(api, huma.Operation{
 		OperationID: "live",

@@ -20,6 +20,8 @@ export const powerText = (kw: number) => {
 
 export const kwh = (v: number) => (Math.abs(v) >= 100 ? zero : one).format(v);
 export const cubic = (v: number) => m3.format(v);
+/** Gas totals: fewer decimals as the number grows. */
+export const cubicTotal = (v: number) => (Math.abs(v) >= 100 ? zero : Math.abs(v) >= 10 ? one : m3).format(v);
 export const fixed = (v: number, digits = 1) => nf(digits).format(v);
 
 const hm = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' });
