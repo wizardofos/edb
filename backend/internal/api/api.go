@@ -19,6 +19,7 @@ type Upstream interface {
 	Health(ctx context.Context) error
 	EnergyUsage(ctx context.Context, q p1.UsageQuery) ([]p1.EnergyUsage, error)
 	GasUsage(ctx context.Context, q p1.UsageQuery) ([]p1.GasUsage, error)
+	Readings(ctx context.Context, from, to time.Time, limit int) ([]p1.Reading, error)
 }
 
 // Deps are what the handlers work with.
@@ -85,6 +86,22 @@ func Register(api huma.API, d Deps) {
 		return &GasUsageOutput{Body: u}, nil
 	})
 
+	huma.Register(api, huma.Operation{
+		OperationID: "power-recent",
+		Method:      http.MethodGet,
+		Path:        "/api/power/recent",
+		Summary:     "Power to and from the grid over the last minutes, to seed the live chart",
+		Tags:        []string{"Live"},
+	}, func(ctx context.Context, in *RecentInput) (*RecentOutput, error) {
+		to := time.Now()
+		from := to.Add(-time.Duration(in.Minutes) * time.Minute)
+		rs, err := d.P1.Readings(ctx, from, to, 10000)
+		if err != nil && !errors.Is(err, p1.ErrNotFound) {
+			return nil, upstreamError(err)
+		}
+		return &RecentOutput{Body: Downsample(rs, in.Points)}, nil
+	})
+
 	sse.Register(api, huma.Operation{
 		OperationID: "live",
 		Method:      http.MethodGet,
@@ -141,6 +158,68 @@ func (in *UsageInput) query(tz string) p1.UsageQuery {
 		q.To = &in.To
 	}
 	return q
+}
+
+// RecentInput selects the window of /api/power/recent.
+type RecentInput struct {
+	Minutes int `query:"minutes" minimum:"1" maximum:"120" default:"10"`
+	Points  int `query:"points" minimum:"10" maximum:"2000" default:"600"`
+}
+
+// PowerPoint is one point of the live chart.
+type PowerPoint struct {
+	Time        time.Time `json:"time"`
+	DeliveredKW float64   `json:"delivered_kw"`
+	ReturnedKW  float64   `json:"returned_kw"`
+}
+
+// RecentOutput is the body of /api/power/recent.
+type RecentOutput struct {
+	Body []PowerPoint
+}
+
+// Downsample turns readings into at most n points, averaging neighbours.
+func Downsample(rs []p1.Reading, n int) []PowerPoint {
+	pts := make([]PowerPoint, 0, len(rs))
+	for _, r := range rs {
+		if r.PowerDelivered == nil && r.PowerReturned == nil {
+			continue
+		}
+		t := r.ReceivedAt
+		if r.MeterTimestamp != nil {
+			t = *r.MeterTimestamp
+		}
+		p := PowerPoint{Time: t.UTC()}
+		if r.PowerDelivered != nil {
+			p.DeliveredKW = *r.PowerDelivered
+		}
+		if r.PowerReturned != nil {
+			p.ReturnedKW = *r.PowerReturned
+		}
+		pts = append(pts, p)
+	}
+	if n <= 0 || len(pts) <= n {
+		return pts
+	}
+	out := make([]PowerPoint, 0, n)
+	size := float64(len(pts)) / float64(n)
+	for i := range n {
+		lo, hi := int(float64(i)*size), int(float64(i+1)*size)
+		if hi <= lo {
+			continue
+		}
+		var a PowerPoint
+		for _, p := range pts[lo:hi] {
+			a.DeliveredKW += p.DeliveredKW
+			a.ReturnedKW += p.ReturnedKW
+		}
+		k := float64(hi - lo)
+		a.DeliveredKW /= k
+		a.ReturnedKW /= k
+		a.Time = pts[hi-1].Time
+		out = append(out, a)
+	}
+	return out
 }
 
 // EnergyUsageOutput is the body of /api/energy/usage.

@@ -33,6 +33,7 @@ mode-watcher), shipped as one small binary in one Docker image.
 |---|---|
 | `GET /api/health` | edb status and whether p1api answers |
 | `GET /api/live` | Server-Sent Events: a `snapshot` about once a second with import/export kW, net kW, per-phase values, meter totals and the latest gas reading |
+| `GET /api/power/recent` | Import/export kW over the last `minutes` (default 10), at most `points` (default 600), to seed the live chart |
 | `GET /api/energy/usage` | kWh used, returned and net per `bucket` (`hour`, `day`, `week`, `month`, `year`), with `from`, `to`, `limit`, `order` |
 | `GET /api/gas/usage` | m³ per `bucket`, same parameters |
 | `GET /api/docs` | Interactive API docs |
