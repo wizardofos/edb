@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<link rel="icon" href="%sveltekit.assets%/favicon.svg" type="image/svg+xml" />
+		<meta name="theme-color" content="oklch(0.985 0.002 247)" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="oklch(0.16 0.01 260)" media="(prefers-color-scheme: dark)" />
+		<title>Energy</title>
+		<script>
+			// Apply the saved light/dark choice before first paint.
+			try {
+				const root = document.documentElement;
+				const mode = localStorage.getItem('mode-watcher-mode') || 'system';
+				const dark = mode === 'dark' || (mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+				root.classList.toggle('dark', dark);
+				root.style.colorScheme = dark ? 'dark' : 'light';
+			} catch (e) {}
+		</script>
+		%sveltekit.head%
+	</head>
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents">%sveltekit.body%</div>
+	</body>
+</html>

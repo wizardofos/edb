@@ -1,0 +1,5 @@
+node_modules/
+.svelte-kit/
+/backend/frontend/dist/*
+!/backend/frontend/dist/.gitkeep
+/backend/edb

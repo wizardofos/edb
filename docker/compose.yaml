@@ -1,0 +1,18 @@
+# Example for a home server. p1api runs on the host (it needs the serial port);
+# edb reaches it through host.docker.internal. Start p1api with
+# P1API_LISTEN=0.0.0.0:8080 (or the Docker bridge address) so the container can reach it.
+services:
+  edb:
+    image: edb:latest
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: edb
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      P1API_URL: http://host.docker.internal:8080
+      EDB_TZ: Europe/Amsterdam
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
