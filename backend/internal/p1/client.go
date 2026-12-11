@@ -135,6 +135,18 @@ func (c *Client) LatestReading(ctx context.Context) (Reading, error) {
 	return r, err
 }
 
+// Readings returns stored readings with a meter time in (from, to], oldest first.
+func (c *Client) Readings(ctx context.Context, from, to time.Time, limit int) ([]Reading, error) {
+	v := url.Values{}
+	v.Set("from", from.UTC().Format(time.RFC3339))
+	v.Set("to", to.UTC().Format(time.RFC3339))
+	v.Set("order", "asc")
+	v.Set("limit", fmt.Sprint(limit))
+	var r []Reading
+	err := c.get(ctx, "/api/v1/readings", v, &r)
+	return r, err
+}
+
 // LatestGas returns the newest capture of every gas meter.
 func (c *Client) LatestGas(ctx context.Context) ([]GasLatest, error) {
 	var g []GasLatest

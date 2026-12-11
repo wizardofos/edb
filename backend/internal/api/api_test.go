@@ -44,6 +44,12 @@ func fakeP1API(t *testing.T) (*httptest.Server, *[]string) {
 		io.WriteString(w, `[{"period_start":"2026-12-01T00:00:00Z","period_end":"2026-12-02T00:00:00Z","delivered_kwh":8.5,"returned_kwh":3,"net_kwh":5.5,
 			"delivered_tariff1_kwh":4,"delivered_tariff2_kwh":4.5,"returned_tariff1_kwh":1,"returned_tariff2_kwh":2,"samples":86400}]`)
 	})
+	mux.HandleFunc("/api/v1/readings", func(w http.ResponseWriter, r *http.Request) {
+		queries = append(queries, r.URL.RawQuery)
+		io.WriteString(w, `[{"id":1,"received_at":"2026-12-11T12:59:58Z","meter_timestamp":"2026-12-11T13:59:58+01:00","power_delivered":1.0,"power_returned":0},
+			{"id":2,"received_at":"2026-12-11T12:59:59Z","meter_timestamp":"2026-12-11T13:59:59+01:00","power_delivered":0.5,"power_returned":0},
+			{"id":3,"received_at":"2026-12-11T13:00:00Z","meter_timestamp":"2026-12-11T14:00:00+01:00","power_delivered":0,"power_returned":2.0}]`)
+	})
 	mux.HandleFunc("/api/v1/gas/usage", func(w http.ResponseWriter, r *http.Request) {
 		io.WriteString(w, `[]`)
 	})
@@ -161,4 +167,37 @@ func TestLiveStreamsSnapshots(t *testing.T) {
 		return
 	}
 	t.Fatal("no snapshot received", sc.Err())
+}
+
+func TestPowerRecentDownsamples(t *testing.T) {
+	up, queries := fakeP1API(t)
+	srv := newServer(t, up.URL)
+
+	resp, err := http.Get(srv.URL + "/api/power/recent?minutes=5&points=10")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	var pts []api.PowerPoint
+	if err := json.NewDecoder(resp.Body).Decode(&pts); err != nil {
+		t.Fatal(err)
+	}
+	if len(pts) != 3 || pts[2].ReturnedKW != 2 || !pts[2].Time.Equal(time.Date(2026, 12, 11, 13, 0, 0, 0, time.UTC)) {
+		t.Fatalf("unexpected points %+v", pts)
+	}
+	if q := (*queries)[0]; !strings.Contains(q, "order=asc") || !strings.Contains(q, "from=") {
+		t.Fatalf("upstream query %q", q)
+	}
+}
+
+func TestDownsampleAverages(t *testing.T) {
+	f := func(v float64) *float64 { return &v }
+	var rs []p1.Reading
+	for i := range 10 {
+		rs = append(rs, p1.Reading{ReceivedAt: time.Unix(int64(i), 0), PowerDelivered: f(float64(i)), PowerReturned: f(0)})
+	}
+	pts := api.Downsample(rs, 5)
+	if len(pts) != 5 || pts[0].DeliveredKW != 0.5 || pts[4].DeliveredKW != 8.5 || !pts[4].Time.Equal(time.Unix(9, 0)) {
+		t.Fatalf("unexpected %+v", pts)
+	}
 }

@@ -3,7 +3,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /* Design tokens. Light first, dark overrides below. Series colours stay
-   recognisable in both modes: grid import is amber, export green, gas blue. */
+   recognisable in both modes: grid import is orange, export aqua, gas blue. */
 :root {
 	--background: oklch(0.985 0.002 247);
 	--foreground: oklch(0.2 0.02 260);
@@ -14,9 +14,10 @@
 	--border: oklch(0.91 0.008 250);
 	--ring: oklch(0.7 0.02 257);
 
-	--import: oklch(0.72 0.17 60);
-	--export: oklch(0.66 0.16 150);
-	--gas: oklch(0.62 0.16 250);
+	/* Series colours, checked for colour-blind separation on both surfaces. */
+	--import: #f47230;
+	--export: #00b894;
+	--gas: #257de0;
 }
 
 .dark {
@@ -29,9 +30,9 @@
 	--border: oklch(0.29 0.012 260);
 	--ring: oklch(0.5 0.02 257);
 
-	--import: oklch(0.8 0.16 70);
-	--export: oklch(0.78 0.17 150);
-	--gas: oklch(0.72 0.14 245);
+	--import: #e76624;
+	--export: #00a888;
+	--gas: #338ced;
 }
 
 @theme inline {
